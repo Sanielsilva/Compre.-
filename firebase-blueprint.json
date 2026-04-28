@@ -1,0 +1,67 @@
+{
+  "entities": {
+    "product": {
+      "title": "Produto",
+      "description": "Item do catálogo do supermercado.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "price": { "type": "number" },
+        "originalPrice": { "type": "number" },
+        "unit": { "type": "string" },
+        "image": { "type": "string" },
+        "description": { "type": "string" },
+        "stock": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "price", "category", "isActive"]
+    },
+    "config": {
+      "title": "Configuração Global",
+      "description": "Controle mestre da interface e comportamento do app.",
+      "type": "object",
+      "properties": {
+        "appName": { "type": "string" },
+        "logoUrl": { "type": "string" },
+        "heroTitle": { "type": "string" },
+        "heroSubtitle": { "type": "string" },
+        "isOpen": { "type": "boolean" },
+        "primaryColor": { "type": "string" },
+        "secondaryColor": { "type": "string" },
+        "deliveryFee": { "type": "number" },
+        "minOrderValue": { "type": "number" },
+        "lastHardReset": { "type": "string" }
+      }
+    },
+    "order": {
+      "title": "Pedido",
+      "description": "Pedido de compra realizado pelo cliente.",
+      "type": "object",
+      "properties": {
+        "items": { "type": "array" },
+        "total": { "type": "number" },
+        "address": { "type": "object" },
+        "paymentMethod": { "type": "string" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "firestore": {
+    "products/{productId}": {
+      "schema": "product",
+      "description": "Catálogo de produtos monitorado em tempo real."
+    },
+    "config/app": {
+      "schema": "config",
+      "description": "Documento central de controle da Matriz."
+    },
+    "orders/{orderId}": {
+      "schema": "order",
+      "description": "Pedidos enviados pelos clientes para a Matriz."
+    }
+  }
+}

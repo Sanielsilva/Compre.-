@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'sanieloliveirasilva@gmail.com' ||
+        request.auth.token.email_verified == true && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // --- COLLECTION: CONFIG ---
+    match /config/{configId} {
+      allow read: if true; // Public settings (UI colors, status)
+      allow write: if isAdmin();
+      
+      function isValidConfig(data) {
+        return data.appName is string && data.appName.size() <= 64;
+      }
+    }
+
+    // --- COLLECTION: PRODUCTS ---
+    match /products/{productId} {
+      allow read: if true; // Catalog visibility
+      allow list: if true;
+      allow create: if isAdmin() && isValidProduct(incoming());
+      allow update: if isAdmin() && isValidProduct(incoming());
+      allow delete: if isAdmin();
+
+      function isValidProduct(p) {
+        return p.name is string && p.name.size() <= 100 &&
+               p.price is number && p.price >= 0 &&
+               p.category is string &&
+               p.isActive is bool;
+      }
+    }
+
+    // --- COLLECTION: ORDERS ---
+    match /orders/{orderId} {
+      allow create: if true; // Allow anonymous orders by default, or verify auth if required
+      allow read, list, update, delete: if isAdmin(); // Only Admin can manage/see orders
+    }
+
+    // --- COLLECTION: ADMINS ---
+    match /admins/{adminId} {
+      allow read: if isSignedIn();
+      allow write: if false; // Only managed via Firebase Console or manual entry
+    }
+  }
+}
